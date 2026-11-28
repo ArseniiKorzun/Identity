@@ -4,8 +4,10 @@ import { useLoad } from '../useLoad.js'
 import { TIME_ZONE_NOTE } from '../format.js'
 import SessionList from './SessionList.jsx'
 import MovieEditForm from './MovieEditForm.jsx'
+import { canManage, getSession } from '../auth.js'
 
 export default function MoviePage({ movieId }) {
+  const session = getSession()
   const movie = useLoad(() => api.getMovie(movieId), [movieId])
   const sessions = useLoad(() => api.getSessions({ movieId }), [movieId])
   const [editing, setEditing] = useState(false)
@@ -47,7 +49,7 @@ export default function MoviePage({ movieId }) {
             {genre && ` · ${genre}`}{country && ` · ${country}`}
           </p>
         </div>
-        {!editing && <button className="secondary" onClick={() => { setNotice(null); setEditing(true) }}>Edit</button>}
+        {!editing && canManage(session) && <button className="secondary" onClick={() => { setNotice(null); setEditing(true) }}>Edit</button>}
       </div>
 
       {notice && <p className={`message ${notice.type}`}>{notice.text}</p>}

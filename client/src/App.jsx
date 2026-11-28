@@ -5,8 +5,7 @@ import AfishaPage from './components/AfishaPage.jsx'
 import MoviesPage from './components/MoviesPage.jsx'
 import MoviePage from './components/MoviePage.jsx'
 import SessionsAdminPage from './components/SessionsAdminPage.jsx'
-
-const STORAGE_KEY = 'films-user'
+import { clearSession, getSession, saveSession } from './auth.js'
 
 const currentPath = () => {
   const path = window.location.hash.slice(1)
@@ -22,7 +21,10 @@ function renderPage(path) {
 }
 
 export default function App() {
-  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'))
+  const [user, setUser] = useState(() => {
+    const session = getSession()
+    return session?.token ? session : null
+  })
   const [path, setPath] = useState(currentPath)
 
   useEffect(() => {
@@ -32,12 +34,12 @@ export default function App() {
   }, [])
 
   const handleLogin = (u) => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(u))
+    saveSession(u)
     setUser(u)
   }
 
   const handleLogout = () => {
-    localStorage.removeItem(STORAGE_KEY)
+    clearSession()
     setUser(null)
   }
 

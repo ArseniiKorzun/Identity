@@ -17,7 +17,7 @@ export default function MovieCard({ movie, onRemove }) {
         <p className="movie-meta">by {movie.director}</p>
         {movie.description && <p className="movie-description">{movie.description}</p>}
       </div>
-      <button className="remove" onClick={onRemove}>Remove ✕</button>
+      {onRemove && <button className="remove" onClick={onRemove}>Remove ✕</button>}
     </div>
   )
 }

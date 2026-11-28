@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api.js'
+import { rolesFromToken } from '../auth.js'
 
 const emptyLogin = { login: '', password: '' }
 const emptyRegister = { login: '', displayName: '', email: '', password: '', confirmPassword: '', city: '', favoriteGenre: '' }
@@ -24,9 +25,8 @@ export default function AuthPage({ onLogin }) {
     setMessage(null)
     try {
       if (isLogin) {
-        const isValid = await api.login(login)
-        if (!isValid) throw new Error('Invalid login or password.')
-        onLogin({ name: login.login })
+        const { token } = await api.signIn(login)
+        onLogin({ name: login.login, token, roles: rolesFromToken(token) })
       } else {
         await api.register({
           ...register,

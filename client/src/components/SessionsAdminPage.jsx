@@ -4,8 +4,10 @@ import { useLoad } from '../useLoad.js'
 import { datePart, timePart, TIME_ZONE_NOTE } from '../format.js'
 import SessionForm from './SessionForm.jsx'
 import SessionList from './SessionList.jsx'
+import { canManage, getSession, isAdmin } from '../auth.js'
 
 export default function SessionsAdminPage() {
+  const session = getSession()
   const movies = useLoad(api.getMovies, [])
   const sessions = useLoad(() => api.getSessions(), [])
   const [editing, setEditing] = useState(null)
@@ -39,7 +41,7 @@ export default function SessionsAdminPage() {
           <h2>Manage sessions</h2>
           <span className="hint">{TIME_ZONE_NOTE}</span>
         </div>
-        <button onClick={() => setEditing('new')} disabled={!movies.data?.length}>+ New session</button>
+        {canManage(session) && <button onClick={() => setEditing('new')} disabled={!movies.data?.length}>+ New session</button>}
       </div>
 
       {movies.error && <p className="message error">{movies.error}</p>}
@@ -64,8 +66,8 @@ export default function SessionsAdminPage() {
               sessions={sessions.data}
               actions={(s) => (
                 <>
-                  <button className="secondary" onClick={() => setEditing(s)}>Edit</button>
-                  <button className="danger" onClick={() => remove(s)}>Delete</button>
+                  {canManage(session) && <button className="secondary" onClick={() => setEditing(s)}>Edit</button>}
+                  {isAdmin(session) && <button className="danger" onClick={() => remove(s)}>Delete</button>}
                 </>
               )}
             />

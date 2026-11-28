@@ -3,8 +3,10 @@ import { api } from '../api.js'
 import { useLoad } from '../useLoad.js'
 import MovieCard from './MovieCard.jsx'
 import AddMovieForm from './AddMovieForm.jsx'
+import { canManage, getSession, isAdmin } from '../auth.js'
 
 export default function MoviesPage() {
+  const session = getSession()
   const movies = useLoad(api.getMovies, [])
   const [showForm, setShowForm] = useState(false)
   const [notice, setNotice] = useState(null)
@@ -31,7 +33,7 @@ export default function MoviesPage() {
     <section>
       <div className="page-toolbar">
         <h2>Films</h2>
-        <button onClick={() => setShowForm(true)}>+ Add Film</button>
+        {canManage(session) && <button onClick={() => setShowForm(true)}>+ Add Film</button>}
       </div>
 
       {showForm && <AddMovieForm onSubmit={handleAdd} onCancel={() => setShowForm(false)} />}
@@ -45,7 +47,7 @@ export default function MoviesPage() {
       ) : (
         <div className="movies-grid">
           {movies.data?.map((m) => (
-            <MovieCard key={m.id} movie={m} onRemove={() => handleRemove(m.id)} />
+            <MovieCard key={m.id} movie={m} onRemove={isAdmin(session) ? () => handleRemove(m.id) : undefined} />
           ))}
         </div>
       )}

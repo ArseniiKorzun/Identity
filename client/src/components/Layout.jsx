@@ -23,6 +23,7 @@ export default function Layout({ user, path, onLogout, children }) {
         <div className="user-info">
           <span className="avatar">{user.name?.[0]?.toUpperCase()}</span>
           <span>{user.name}</span>
+          {user.roles?.length > 0 && <span className="hint">{user.roles.join(', ')}</span>}
           <button className="secondary" onClick={onLogout}>Logout</button>
         </div>
       </header>

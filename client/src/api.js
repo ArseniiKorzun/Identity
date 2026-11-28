@@ -1,11 +1,18 @@
+import { getSession } from './auth.js'
+
 const API_URL = import.meta.env.VITE_API_URL ?? '/api'
 
 async function request(path, options = {}) {
+  const token = getSession()?.token
   let response
   try {
     response = await fetch(`${API_URL}${path}`, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...options.headers },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+      },
     })
   } catch {
     throw new Error('Server is unavailable. Make sure the API is running.')
@@ -33,7 +40,7 @@ function extractError(data) {
   if (typeof data === 'string') return data
   if (Array.isArray(data)) return data.map((e) => e.errorMessage).join(' ')
   if (data.errors) return Object.values(data.errors).flat().join(' ')
-  return data.title || data.detail || null
+  return data.detail || data.title || null
 }
 
 const post = (path, body) => request(path, { method: 'POST', body: JSON.stringify(body) })
@@ -46,6 +53,7 @@ function toQuery(params) {
 
 export const api = {
   register: (data) => post('/auth/register', data),
+  signIn: (data) => post('/auth/token', data),
   login: (data) => post('/auth/login', data),
   getMovies: () => request('/movie/movies'),
   getMovie: (id) => request(`/movie/movies/${id}`),
