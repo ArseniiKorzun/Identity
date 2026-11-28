@@ -34,7 +34,7 @@ namespace Cinema.Business.Services
 
         public async Task<bool> ValidateUserCredentialsAsync(LoginDto loginDto)
         {
-            var user = await _userRepository.FindByNameAsync(loginDto.Login);
+            var user = await _userRepository.FindByNameAsync(loginDto.Login) ?? await _userRepository.FindByEmailAsync(loginDto.Login);
             if (user == null)
                 return false;
             return await _userRepository.CheckPasswordAsync(user, loginDto.Password);
