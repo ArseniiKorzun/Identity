@@ -26,9 +26,9 @@ namespace Cinema.Business.Services
 
         public Task<IList<string>> GetRolesAsync(User user) => _userRepository.GetRolesAsync(user);
 
-        public async Task<User> ValidateUserByEmailAsync(string email, string password)
+        public async Task<User> ValidateUserAsync(string loginOrEmail, string password)
         {
-            var user = await _userRepository.FindByEmailAsync(email);
+            var user = await _userRepository.FindByEmailAsync(loginOrEmail) ?? await _userRepository.FindByNameAsync(loginOrEmail);
             return user != null && await _userRepository.CheckPasswordAsync(user, password) ? user : null;
         }
 

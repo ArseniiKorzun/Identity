@@ -73,7 +73,7 @@ namespace WebApplication1.Controllers
             if (!validationResult.IsValid)
                 return BadRequest(validationResult.Errors);
 
-            var user = await _identityAuthService.ValidateUserByEmailAsync(data.Email, data.Password);
+            var user = await _identityAuthService.ValidateUserAsync(data.Login, data.Password);
             if (user == null)
                 return Unauthorized(new ProblemDetails
                 {
