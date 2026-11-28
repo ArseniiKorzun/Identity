@@ -13,5 +13,6 @@ namespace WebApplication1.Contracts
         public string MovieUrl { get; set; }
         public string Genre { get; set; }
         public string Country { get; set; }
+        public bool IsPublished { get; set; }
     }
 }

@@ -1,6 +1,8 @@
 using AutoMapper;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WebApplication1.Authorization;
 using WebApplication1.Contracts;
 using Cinema.Domain.Entities;
 using Cinema.Business.Services;
@@ -22,7 +24,7 @@ namespace WebApplication1.Controllers
             if (maxPrice < 0)
                 return Invalid(nameof(maxPrice), "Max price cannot be negative.");
 
-            var sessions = await _sessionService.GetUpcomingAsync(movieId, date, maxPrice);
+            var sessions = await _sessionService.GetUpcomingAsync(movieId, date, maxPrice, User.CanManageMovies());
             return Ok(_mapper.Map<List<MovieSessionResponse>>(sessions));
         }
 
@@ -30,13 +32,14 @@ namespace WebApplication1.Controllers
         public async Task<ActionResult<MovieSessionResponse>> GetSession(int id)
         {
             var session = await _sessionService.GetByIdAsync(id);
-            if (session == null)
+            if (session == null || (!session.Movie.IsPublished && !User.CanManageMovies()))
                 return NotFound($"Session with id {id} not found.");
 
             return Ok(_mapper.Map<MovieSessionResponse>(session));
         }
 
         [HttpPost("sessions")]
+        [Authorize(Policy = Policies.ManageMovies)]
         public async Task<ActionResult<MovieSessionResponse>> AddSession([FromBody] CreateMovieSessionRequest request)
         {
             var validationResult = _createValidator.Validate(request);
@@ -54,6 +57,7 @@ namespace WebApplication1.Controllers
         }
 
         [HttpPut("sessions/{id:int}")]
+        [Authorize(Policy = Policies.ManageMovies)]
         public async Task<ActionResult<MovieSessionResponse>> UpdateSession(int id, [FromBody] UpdateMovieSessionRequest request)
         {
             var validationResult = _updateValidator.Validate(request);
@@ -78,6 +82,7 @@ namespace WebApplication1.Controllers
         }
 
         [HttpDelete("sessions/{id:int}")]
+        [Authorize(Policy = Policies.AdminOnly)]
         public async Task<ActionResult> DeleteSession(int id)
         {
             var session = await _sessionService.GetByIdAsync(id);

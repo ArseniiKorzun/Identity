@@ -7,10 +7,11 @@ namespace Cinema.Business.Services
 {
     public class MovieService(IMovieRepository _movieRepository)
     {
-        public Task<List<Movie>> GetAllAsync() => _movieRepository.GetAllAsync();
+        public Task<List<Movie>> GetAllAsync(bool includeUnpublished) =>
+            _movieRepository.GetAsync(m => includeUnpublished || m.IsPublished);
 
-        public Task<List<Movie>> SearchAsync(MovieSearchDto criteria) =>
-            _movieRepository.GetAsync(BuildSearchPredicate(criteria));
+        public Task<List<Movie>> SearchAsync(MovieSearchDto criteria, bool includeUnpublished) =>
+            _movieRepository.GetAsync(BuildSearchPredicate(criteria, includeUnpublished));
 
         public Task<Movie> GetByIdAsync(int id) => _movieRepository.GetByIdAsync(id);
 
@@ -32,7 +33,7 @@ namespace Cinema.Business.Services
             await _movieRepository.SaveChangesAsync();
         }
 
-        private static Expression<Func<Movie, bool>> BuildSearchPredicate(MovieSearchDto c)
+        private static Expression<Func<Movie, bool>> BuildSearchPredicate(MovieSearchDto c, bool includeUnpublished)
         {
             var m = Expression.Parameter(typeof(Movie), "m");
             Expression body = Expression.Constant(true);
@@ -41,6 +42,8 @@ namespace Cinema.Business.Services
             Expression Contains(string name, string value) =>
                 Expression.Call(Prop(name), nameof(string.Contains), null, Expression.Constant(value));
 
+            if (!includeUnpublished)
+                And(Prop(nameof(Movie.IsPublished)));
             if (c.Id is int id)
                 And(Expression.Equal(Prop(nameof(Movie.Id)), Expression.Constant(id)));
             if (!string.IsNullOrWhiteSpace(c.Name))

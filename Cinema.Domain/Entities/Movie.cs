@@ -37,6 +37,8 @@ namespace Cinema.Domain.Entities
         [MaxLength(50)]
         public string Country { get; set; }
 
+        public bool IsPublished { get; set; }
+
         public List<MovieComment> Comments { get; set; } = new();
 
         public List<MovieSession> Sessions { get; set; } = new();

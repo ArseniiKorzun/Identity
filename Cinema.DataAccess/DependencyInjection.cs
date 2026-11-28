@@ -1,6 +1,7 @@
 using Cinema.DataAccess.Context;
 using Cinema.DataAccess.Repositories;
 using Cinema.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,7 +20,7 @@ namespace Cinema.DataAccess
                 options.Password.RequireLowercase = false;
                 options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
-            }).AddEntityFrameworkStores<AppDbContext>();
+            }).AddRoles<IdentityRole<int>>().AddEntityFrameworkStores<AppDbContext>();
             services.AddTransient<IUserRepository, UserRepository>();
             services.AddTransient<IMovieRepository, MovieRepository>();
             services.AddTransient<IMovieCommentRepository, MovieCommentRepository>();

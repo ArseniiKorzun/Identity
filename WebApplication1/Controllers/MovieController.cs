@@ -1,6 +1,8 @@
 using AutoMapper;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WebApplication1.Authorization;
 using WebApplication1.Contracts;
 using Cinema.Domain.Entities;
 using Cinema.Business.Dtos;
@@ -20,14 +22,14 @@ namespace WebApplication1.Controllers
         [HttpGet("movies")]
         public async Task<ActionResult<List<MovieResponse>>> GetAllMovies()
         {
-            var response = _mapper.Map<List<MovieResponse>>(await _movieService.GetAllAsync());
+            var response = _mapper.Map<List<MovieResponse>>(await _movieService.GetAllAsync(User.CanManageMovies()));
             return Ok(response);
         }
 
         [HttpGet("movies/search")]
         public async Task<ActionResult<List<MovieResponse>>> SearchMovies([FromQuery] MovieSearchRequest request)
         {
-            var movies = await _movieService.SearchAsync(_mapper.Map<MovieSearchDto>(request));
+            var movies = await _movieService.SearchAsync(_mapper.Map<MovieSearchDto>(request), User.CanManageMovies());
             return Ok(_mapper.Map<List<MovieResponse>>(movies));
         }
 
@@ -35,13 +37,14 @@ namespace WebApplication1.Controllers
         public async Task<ActionResult<MovieResponse>> GetMovie(int id)
         {
             var movie = await _movieService.GetByIdAsync(id);
-            if (movie == null)
+            if (movie == null || (!movie.IsPublished && !User.CanManageMovies()))
                 return NotFound($"Movie with id {id} not found.");
 
             return Ok(_mapper.Map<MovieResponse>(movie));
         }
 
         [HttpPost("movies")]
+        [Authorize(Policy = Policies.ManageMovies)]
         public async Task<ActionResult<MovieResponse>> AddMovie([FromBody] CreateMovieRequest request)
         {
             var validationResult = _createValidator.Validate(request);
@@ -54,6 +57,7 @@ namespace WebApplication1.Controllers
         }
 
         [HttpPut("movies/{id:int}")]
+        [Authorize(Policy = Policies.ManageMovies)]
         public async Task<ActionResult<MovieResponse>> UpdateMovie(int id, [FromBody] UpdateMovieRequest request)
         {
             var validationResult = _updateValidator.Validate(request);
@@ -69,7 +73,21 @@ namespace WebApplication1.Controllers
             return Ok(_mapper.Map<MovieResponse>(movie));
         }
 
+        [HttpPatch("movies/{id:int}/publication")]
+        [Authorize(Policy = Policies.ManageMovies)]
+        public async Task<ActionResult<MovieResponse>> SetPublication(int id, [FromBody] PublishMovieRequest request)
+        {
+            var movie = await _movieService.GetByIdAsync(id);
+            if (movie == null)
+                return NotFound($"Movie with id {id} not found.");
+
+            movie.IsPublished = request.IsPublished;
+            await _movieService.UpdateAsync(movie);
+            return Ok(_mapper.Map<MovieResponse>(movie));
+        }
+
         [HttpDelete("movies/{id:int}")]
+        [Authorize(Policy = Policies.AdminOnly)]
         public async Task<ActionResult> DeleteMovie(int id)
         {
             var movie = await _movieService.GetByIdAsync(id);
@@ -87,6 +105,5 @@ namespace WebApplication1.Controllers
             await _movieService.DeleteAsync(movie);
             return NoContent();
         }
-
     }
 }

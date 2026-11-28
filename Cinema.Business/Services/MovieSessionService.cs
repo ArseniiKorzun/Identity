@@ -5,8 +5,8 @@ namespace Cinema.Business.Services
 {
     public class MovieSessionService(IMovieSessionRepository _sessionRepository)
     {
-        public Task<List<MovieSession>> GetUpcomingAsync(int? movieId, DateOnly? date, decimal? maxPrice) =>
-            _sessionRepository.GetUpcomingAsync(DateTime.UtcNow, movieId, date, maxPrice);
+        public Task<List<MovieSession>> GetUpcomingAsync(int? movieId, DateOnly? date, decimal? maxPrice, bool includeUnpublished) =>
+            _sessionRepository.GetUpcomingAsync(DateTime.UtcNow, movieId, date, maxPrice, includeUnpublished);
 
         public Task<MovieSession> GetByIdAsync(int id) => _sessionRepository.GetByIdAsync(id);
 

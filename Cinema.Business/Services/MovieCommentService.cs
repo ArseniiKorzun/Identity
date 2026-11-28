@@ -5,7 +5,11 @@ namespace Cinema.Business.Services
 {
     public class MovieCommentService(IMovieCommentRepository _commentRepository, MovieService _movieService)
     {
-        public async Task<bool> MovieExistsAsync(int movieId) => await _movieService.GetByIdAsync(movieId) != null;
+        public async Task<bool> MovieExistsAsync(int movieId, bool includeUnpublished)
+        {
+            var movie = await _movieService.GetByIdAsync(movieId);
+            return movie != null && (includeUnpublished || movie.IsPublished);
+        }
 
         public Task<List<MovieComment>> GetByMovieIdAsync(int movieId) => _commentRepository.GetByMovieIdAsync(movieId);
 

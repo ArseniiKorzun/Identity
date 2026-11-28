@@ -12,6 +12,7 @@ namespace WebApplication1.Mapping
             CreateMap<Movie, MovieResponse>();
 
             CreateMap<CreateMovieRequest, Movie>()
+                .ForMember(d => d.IsPublished, o => o.MapFrom(_ => false))
                 .ForMember(d => d.Id, o => o.Ignore())
                 .ForMember(d => d.Comments, o => o.Ignore())
                 .ForMember(d => d.Sessions, o => o.Ignore());

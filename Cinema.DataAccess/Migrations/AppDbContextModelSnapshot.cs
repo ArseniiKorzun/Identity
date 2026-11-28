@@ -47,6 +47,9 @@ namespace Cinema.DataAccess.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("bit");
+
                     b.Property<string>("MovieUrl")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");

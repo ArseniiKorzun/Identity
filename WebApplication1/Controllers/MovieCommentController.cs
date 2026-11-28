@@ -1,6 +1,8 @@
 using AutoMapper;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WebApplication1.Authorization;
 using WebApplication1.Contracts;
 using Cinema.Domain.Entities;
 using Cinema.Business.Services;
@@ -18,7 +20,7 @@ namespace WebApplication1.Controllers
         [HttpGet("movies/{movieId:int}/comments")]
         public async Task<ActionResult<List<MovieCommentResponse>>> GetComments(int movieId)
         {
-            if (!await _commentService.MovieExistsAsync(movieId))
+            if (!await _commentService.MovieExistsAsync(movieId, User.CanManageMovies()))
                 return NotFound($"Movie with id {movieId} not found.");
 
             var response = _mapper.Map<List<MovieCommentResponse>>(await _commentService.GetByMovieIdAsync(movieId));
@@ -26,13 +28,14 @@ namespace WebApplication1.Controllers
         }
 
         [HttpPost("movies/{movieId:int}/comments")]
+        [Authorize]
         public async Task<ActionResult<MovieCommentResponse>> AddComment(int movieId, [FromBody] CreateMovieCommentRequest request)
         {
             var validationResult = _createValidator.Validate(request);
             if (!validationResult.IsValid)
                 return ValidationProblem(new ValidationProblemDetails(validationResult.ToDictionary()));
 
-            if (!await _commentService.MovieExistsAsync(movieId))
+            if (!await _commentService.MovieExistsAsync(movieId, User.CanManageMovies()))
                 return NotFound($"Movie with id {movieId} not found.");
 
             var comment = _mapper.Map<MovieComment>(request);
@@ -42,6 +45,7 @@ namespace WebApplication1.Controllers
         }
 
         [HttpPut("movies/{movieId:int}/comments/{id:int}")]
+        [Authorize(Policy = Policies.ManageMovies)]
         public async Task<ActionResult<MovieCommentResponse>> UpdateComment(int movieId, int id, [FromBody] UpdateMovieCommentRequest request)
         {
             var validationResult = _updateValidator.Validate(request);
@@ -58,6 +62,7 @@ namespace WebApplication1.Controllers
         }
 
         [HttpDelete("movies/{movieId:int}/comments/{id:int}")]
+        [Authorize(Policy = Policies.ManageMovies)]
         public async Task<ActionResult> DeleteComment(int movieId, int id)
         {
             var comment = await FindComment(movieId, id);

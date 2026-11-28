@@ -13,9 +13,12 @@ namespace Cinema.DataAccess.Repositories
             _context = context;
         }
 
-        public Task<List<MovieSession>> GetUpcomingAsync(DateTime now, int? movieId, DateOnly? date, decimal? maxPrice)
+        public Task<List<MovieSession>> GetUpcomingAsync(DateTime now, int? movieId, DateOnly? date, decimal? maxPrice, bool includeUnpublished)
         {
             var query = _context.MovieSessions.Include(s => s.Movie).Where(s => s.StartsAt > now);
+
+            if (!includeUnpublished)
+                query = query.Where(s => s.Movie.IsPublished);
 
             if (movieId is int id)
                 query = query.Where(s => s.MovieId == id);

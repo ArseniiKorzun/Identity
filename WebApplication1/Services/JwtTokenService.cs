@@ -8,7 +8,7 @@ namespace WebApplication1.Services
 {
     public class JwtTokenService(IConfiguration _configuration)
     {
-        public (string Token, DateTime ExpiresAt) Create(User user)
+        public (string Token, DateTime ExpiresAt) Create(User user, IEnumerable<string> roles)
         {
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
             var expires = DateTime.UtcNow.AddMinutes(_configuration.GetValue<int>("Jwt:ExpiresMinutes", 60));
@@ -17,7 +17,7 @@ namespace WebApplication1.Services
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            };
+            }.Concat(roles.Select(role => new Claim("role", role))).ToArray();
             var token = new JwtSecurityToken(
                 issuer: _configuration["Jwt:Issuer"],
                 audience: _configuration["Jwt:Audience"],

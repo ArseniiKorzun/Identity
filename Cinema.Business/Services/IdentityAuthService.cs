@@ -1,5 +1,6 @@
 using Cinema.Business.Dtos;
 using Cinema.DataAccess.Repositories;
+using Cinema.Domain;
 using Cinema.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
@@ -15,7 +16,15 @@ namespace Cinema.Business.Services
 
         public async Task<bool> EmailExistsAsync(string email) => await _userRepository.FindByEmailAsync(email) != null;
 
-        public Task<IdentityResult> RegisterAsync(User user, string password) => _userRepository.CreateAsync(user, password);
+        public async Task<IdentityResult> RegisterAsync(User user, string password)
+        {
+            var result = await _userRepository.CreateAsync(user, password);
+            if (result.Succeeded)
+                await _userRepository.AddToRoleAsync(user, Roles.User);
+            return result;
+        }
+
+        public Task<IList<string>> GetRolesAsync(User user) => _userRepository.GetRolesAsync(user);
 
         public async Task<User> ValidateUserByEmailAsync(string email, string password)
         {

@@ -82,7 +82,8 @@ namespace WebApplication1.Controllers
                     Detail = "Invalid login or password."
                 });
 
-            var (token, expiresAt) = _jwtTokenService.Create(user);
+            var roles = await _identityAuthService.GetRolesAsync(user);
+            var (token, expiresAt) = _jwtTokenService.Create(user, roles);
             return Ok(new TokenResponse { Token = token, ExpiresAt = expiresAt });
         }
 

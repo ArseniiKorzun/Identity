@@ -10,6 +10,7 @@ namespace Cinema.Business
         {
             services.AddDataAccess(connectionString);
             services.AddTransient<IdentityAuthService>();
+            services.AddTransient<IdentitySeeder>();
             services.AddTransient<MovieService>();
             services.AddTransient<MovieCommentService>();
             services.AddTransient<MovieSessionService>();
