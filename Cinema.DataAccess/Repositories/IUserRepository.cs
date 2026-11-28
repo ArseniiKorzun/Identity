@@ -14,5 +14,7 @@ namespace Cinema.DataAccess.Repositories
         Task<IList<string>> GetRolesAsync(User user);
         Task<IdentityResult> AddToRoleAsync(User user, string role);
         Task EnsureRoleAsync(string role);
+        Task<IdentityResult> ChangePasswordAsync(User user, string currentPassword, string newPassword);
+        Task<IdentityResult> UpdateAsync(User user);
     }
 }

@@ -31,6 +31,11 @@ namespace Cinema.DataAccess.Repositories
 
         public Task<IdentityResult> AddToRoleAsync(User user, string role) => _userManager.AddToRoleAsync(user, role);
 
+        public Task<IdentityResult> ChangePasswordAsync(User user, string currentPassword, string newPassword) =>
+            _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+
+        public Task<IdentityResult> UpdateAsync(User user) => _userManager.UpdateAsync(user);
+
         public async Task EnsureRoleAsync(string role)
         {
             if (!await _roleManager.RoleExistsAsync(role))

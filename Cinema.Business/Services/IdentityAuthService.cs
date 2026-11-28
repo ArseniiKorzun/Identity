@@ -12,6 +12,11 @@ namespace Cinema.Business.Services
 
         public Task<User> GetProfileAsync(int id) => _userRepository.FindByIdAsync(id);
 
+        public Task<IdentityResult> ChangePasswordAsync(User user, string currentPassword, string newPassword) =>
+            _userRepository.ChangePasswordAsync(user, currentPassword, newPassword);
+
+        public Task<IdentityResult> UpdateProfileAsync(User user) => _userRepository.UpdateAsync(user);
+
         public async Task<bool> LoginExistsAsync(string login) => await _userRepository.FindByNameAsync(login) != null;
 
         public async Task<bool> EmailExistsAsync(string email) => await _userRepository.FindByEmailAsync(email) != null;
