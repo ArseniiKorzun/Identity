@@ -18,6 +18,8 @@ namespace Cinema.DataAccess.Context
 
         public DbSet<MovieSession> MovieSessions { get; set; }
 
+        public DbSet<MovieSuggestion> MovieSuggestions { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -42,6 +44,15 @@ namespace Cinema.DataAccess.Context
                 .HasPrecision(10, 2);
             modelBuilder.Entity<MovieSession>()
                 .HasIndex(s => s.StartsAt);
+            modelBuilder.Entity<MovieSuggestion>()
+                .HasOne(s => s.User)
+                .WithMany()
+                .HasForeignKey(s => s.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<MovieSuggestion>()
+                .Property(s => s.Status)
+                .HasConversion<string>()
+                .HasMaxLength(20);
         }
     }
 }

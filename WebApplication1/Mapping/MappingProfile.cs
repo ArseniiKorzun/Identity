@@ -54,6 +54,10 @@ namespace WebApplication1.Mapping
 
             CreateMap<User, UserProfileResponse>();
 
+            CreateMap<MovieSuggestion, MovieSuggestionResponse>()
+                .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
+                .ForMember(d => d.UserDisplayName, o => o.MapFrom(s => s.User.DisplayName));
+
             CreateMap<IdentityRegisterRequest, User>()
                 .ForMember(d => d.Id, o => o.Ignore())
                 .ForMember(d => d.UserName, o => o.MapFrom(s => s.Login))
