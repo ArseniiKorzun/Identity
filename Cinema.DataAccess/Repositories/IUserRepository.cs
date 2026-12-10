@@ -6,6 +6,7 @@ namespace Cinema.DataAccess.Repositories
     public interface IUserRepository
     {
         Task<List<User>> GetAllAsync();
+        Task<List<User>> SearchAsync(string query);
         Task<User> FindByIdAsync(int id);
         Task<User> FindByEmailAsync(string email);
         Task<User> FindByNameAsync(string userName);
@@ -13,6 +14,7 @@ namespace Cinema.DataAccess.Repositories
         Task<bool> CheckPasswordAsync(User user, string password);
         Task<IList<string>> GetRolesAsync(User user);
         Task<IdentityResult> AddToRoleAsync(User user, string role);
+        Task<IdentityResult> RemoveFromRoleAsync(User user, string role);
         Task EnsureRoleAsync(string role);
         Task<IdentityResult> ChangePasswordAsync(User user, string currentPassword, string newPassword);
         Task<IdentityResult> UpdateAsync(User user);

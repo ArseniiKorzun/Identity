@@ -13,5 +13,8 @@ namespace WebApplication1.Authorization
     {
         public static bool CanManageMovies(this ClaimsPrincipal user) =>
             user.IsInRole(Roles.Manager) || user.IsInRole(Roles.Admin);
+
+        public static int? GetUserId(this ClaimsPrincipal user) =>
+            int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
     }
 }

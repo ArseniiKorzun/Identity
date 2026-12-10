@@ -1,9 +1,8 @@
-using System.Security.Claims;
 using AutoMapper;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using WebApplication1.Authorization;
 using WebApplication1.Contracts;
 using Cinema.Business.Services;
 using Cinema.Domain.Entities;
@@ -26,7 +25,7 @@ namespace WebApplication1.Controllers
             if (user == null)
                 return Unauthorized();
 
-            return Ok(_mapper.Map<UserProfileResponse>(user));
+            return Ok(await ToResponseAsync(user));
         }
 
         [HttpPut("Settings")]
@@ -40,15 +39,12 @@ namespace WebApplication1.Controllers
             if (user == null)
                 return Unauthorized();
 
-            user.DisplayName = request.DisplayName.Trim();
-            user.City = string.IsNullOrWhiteSpace(request.City) ? null : request.City.Trim();
-            user.FavoriteGenre = string.IsNullOrWhiteSpace(request.FavoriteGenre) ? null : request.FavoriteGenre.Trim();
-
+            _mapper.Map(request, user);
             var result = await _identityAuthService.UpdateProfileAsync(user);
             if (!result.Succeeded)
                 return ValidationProblem(new ValidationProblemDetails(result.Errors.ToDictionary(e => e.Code, e => new[] { e.Description })));
 
-            return Ok(_mapper.Map<UserProfileResponse>(user));
+            return Ok(await ToResponseAsync(user));
         }
 
         [HttpPost("ChangePassword")]
@@ -73,9 +69,15 @@ namespace WebApplication1.Controllers
 
         private async Task<User> CurrentUserAsync()
         {
-            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id))
-                return null;
-            return await _identityAuthService.GetProfileAsync(id);
+            var id = User.GetUserId();
+            return id == null ? null : await _identityAuthService.GetProfileAsync(id.Value);
+        }
+
+        private async Task<UserProfileResponse> ToResponseAsync(User user)
+        {
+            var response = _mapper.Map<UserProfileResponse>(user);
+            response.Roles = (await _identityAuthService.GetRolesAsync(user)).ToList();
+            return response;
         }
     }
 }

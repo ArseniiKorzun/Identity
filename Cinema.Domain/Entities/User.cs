@@ -9,6 +9,12 @@ namespace Cinema.Domain.Entities
         [MaxLength(30)]
         public string DisplayName { get; set; }
 
+        [MaxLength(50)]
+        public string FirstName { get; set; }
+
+        [MaxLength(50)]
+        public string LastName { get; set; }
+
         [MaxLength(60)]
         public string City { get; set; }
 

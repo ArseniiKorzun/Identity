@@ -18,23 +18,6 @@ namespace WebApplication1.Controllers
         IValidator<IdentityLoginRequest> _loginValidator,
         IMapper _mapper) : ControllerBase
     {
-        [HttpGet("users")]
-        public async Task<ActionResult<List<UserProfileResponse>>> GetAll()
-        {
-            var users = await _identityAuthService.GetAllAsync();
-            return Ok(_mapper.Map<List<UserProfileResponse>>(users));
-        }
-
-        [HttpGet("users/{id:int}")]
-        public async Task<ActionResult<UserProfileResponse>> GetProfile(int id)
-        {
-            var user = await _identityAuthService.GetProfileAsync(id);
-            if (user == null)
-                return NotFound($"User with id {id} not found.");
-
-            return Ok(_mapper.Map<UserProfileResponse>(user));
-        }
-
         [HttpPost("register")]
         public async Task<ActionResult<UserProfileResponse>> Register([FromBody] IdentityRegisterRequest data)
         {
@@ -63,7 +46,9 @@ namespace WebApplication1.Controllers
             if (!result.Succeeded)
                 return IdentityFailure(result);
 
-            return CreatedAtAction(nameof(GetProfile), new { id = user.Id }, _mapper.Map<UserProfileResponse>(user));
+            var response = _mapper.Map<UserProfileResponse>(user);
+            response.Roles = [Cinema.Domain.Roles.User];
+            return CreatedAtAction("GetById", "AdminUsers", new { id = user.Id }, response);
         }
 
         [HttpPost("token")]

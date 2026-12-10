@@ -10,6 +10,17 @@ namespace Cinema.Business.Services
     {
         public Task<List<User>> GetAllAsync() => _userRepository.GetAllAsync();
 
+        public Task<List<User>> SearchAsync(string query) => _userRepository.SearchAsync(query);
+
+        public Task<IdentityResult> AddRoleAsync(User user, string role) => _userRepository.AddToRoleAsync(user, role);
+
+        public async Task<IdentityResult> RemoveRoleAsync(User target, string role, int? actorId)
+        {
+            if (role == Roles.Admin && target.Id == actorId)
+                return IdentityResult.Failed(new IdentityError { Code = "SelfAdminRemoval", Description = "You cannot remove the Admin role from your own account." });
+            return await _userRepository.RemoveFromRoleAsync(target, role);
+        }
+
         public Task<User> GetProfileAsync(int id) => _userRepository.FindByIdAsync(id);
 
         public Task<IdentityResult> ChangePasswordAsync(User user, string currentPassword, string newPassword) =>

@@ -17,6 +17,16 @@ namespace Cinema.DataAccess.Repositories
 
         public Task<List<User>> GetAllAsync() => _userManager.Users.ToListAsync();
 
+        public Task<List<User>> SearchAsync(string query)
+        {
+            var normalized = query.ToUpperInvariant();
+            return _userManager.Users
+                .Where(u => u.NormalizedUserName.Contains(normalized) || u.NormalizedEmail.Contains(normalized))
+                .ToListAsync();
+        }
+
+        public Task<IdentityResult> RemoveFromRoleAsync(User user, string role) => _userManager.RemoveFromRoleAsync(user, role);
+
         public Task<User> FindByIdAsync(int id) => _userManager.FindByIdAsync(id.ToString());
 
         public Task<User> FindByEmailAsync(string email) => _userManager.FindByEmailAsync(email);

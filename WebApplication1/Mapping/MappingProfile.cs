@@ -7,6 +7,8 @@ namespace WebApplication1.Mapping
 {
     public class MappingProfile : Profile
     {
+        private static string Clean(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
         public MappingProfile()
         {
             CreateMap<Movie, MovieResponse>();
@@ -52,7 +54,16 @@ namespace WebApplication1.Mapping
 
             CreateMap<IdentityLoginRequest, LoginDto>().ReverseMap();
 
-            CreateMap<User, UserProfileResponse>();
+            CreateMap<User, UserProfileResponse>()
+                .ForMember(d => d.Roles, o => o.Ignore());
+
+            CreateMap<UpdateProfileRequest, User>()
+                .ForMember(d => d.DisplayName, o => o.MapFrom(s => s.DisplayName.Trim()))
+                .ForMember(d => d.FirstName, o => o.MapFrom(s => Clean(s.FirstName)))
+                .ForMember(d => d.LastName, o => o.MapFrom(s => Clean(s.LastName)))
+                .ForMember(d => d.PhoneNumber, o => o.MapFrom(s => Clean(s.PhoneNumber)))
+                .ForMember(d => d.City, o => o.MapFrom(s => Clean(s.City)))
+                .ForMember(d => d.FavoriteGenre, o => o.MapFrom(s => Clean(s.FavoriteGenre)));
 
             CreateMap<MovieSuggestion, MovieSuggestionResponse>()
                 .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
