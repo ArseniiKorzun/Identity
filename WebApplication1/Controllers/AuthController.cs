@@ -16,7 +16,9 @@ namespace WebApplication1.Controllers
         IdentityAuthService _identityAuthService,
         IValidator<IdentityRegisterRequest> _registerValidator,
         IValidator<IdentityLoginRequest> _loginValidator,
-        IMapper _mapper) : ControllerBase
+        IMapper _mapper,
+        JwtTokenService _jwtTokenService,
+        RefreshTokenService _refreshTokenService) : ControllerBase
     {
         [HttpPost("register")]
         public async Task<ActionResult<UserProfileResponse>> Register([FromBody] IdentityRegisterRequest data)
@@ -52,7 +54,7 @@ namespace WebApplication1.Controllers
         }
 
         [HttpPost("token")]
-        public async Task<ActionResult<TokenResponse>> CreateToken([FromBody] TokenRequest data, [FromServices] JwtTokenService _jwtTokenService, [FromServices] IValidator<TokenRequest> _tokenValidator)
+        public async Task<ActionResult<TokenResponse>> CreateToken([FromBody] TokenRequest data, [FromServices] IValidator<TokenRequest> _tokenValidator)
         {
             var validationResult = _tokenValidator.Validate(data);
             if (!validationResult.IsValid)
@@ -67,10 +69,56 @@ namespace WebApplication1.Controllers
                     Detail = "Invalid login or password."
                 });
 
+            return Ok(await BuildTokenResponseAsync(user, await _refreshTokenService.IssueAsync(user)));
+        }
+
+        [HttpPost("refresh")]
+        public async Task<ActionResult<TokenResponse>> Refresh([FromBody] RefreshTokenRequest data, [FromServices] IValidator<RefreshTokenRequest> _refreshValidator)
+        {
+            var validationResult = _refreshValidator.Validate(data);
+            if (!validationResult.IsValid)
+                return BadRequest(validationResult.Errors);
+
+            var rotated = await _refreshTokenService.RotateAsync(data.RefreshToken);
+            if (rotated == null)
+                return InvalidRefreshToken();
+
+            return Ok(await BuildTokenResponseAsync(rotated.User, rotated.Refresh));
+        }
+
+        [HttpPost("logout")]
+        public async Task<ActionResult> Logout([FromBody] RefreshTokenRequest data, [FromServices] IValidator<RefreshTokenRequest> _refreshValidator)
+        {
+            var validationResult = _refreshValidator.Validate(data);
+            if (!validationResult.IsValid)
+                return BadRequest(validationResult.Errors);
+
+            if (!await _refreshTokenService.RevokeSessionAsync(data.RefreshToken))
+                return InvalidRefreshToken();
+
+            return NoContent();
+        }
+
+        private async Task<TokenResponse> BuildTokenResponseAsync(Cinema.Domain.Entities.User user, IssuedRefreshToken refresh)
+        {
             var roles = await _identityAuthService.GetRolesAsync(user);
             var (token, expiresAt) = _jwtTokenService.Create(user, roles);
-            return Ok(new TokenResponse { Token = token, ExpiresAt = expiresAt });
+            return new TokenResponse
+            {
+                Token = token,
+                ExpiresAt = expiresAt,
+                RefreshToken = refresh.Token,
+                RefreshTokenExpiresAt = refresh.ExpiresAt,
+                SessionId = refresh.SessionId,
+            };
         }
+
+        private ActionResult InvalidRefreshToken() => Unauthorized(new ProblemDetails
+        {
+            Status = StatusCodes.Status401Unauthorized,
+            Title = "Invalid refresh token.",
+            Detail = "Refresh token is invalid, expired, or its session was closed."
+        });
 
         [HttpPost("login")]
         public async Task<ActionResult<bool>> Login([FromBody] IdentityLoginRequest data)

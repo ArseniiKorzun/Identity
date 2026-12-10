@@ -68,6 +68,7 @@ builder.Services.AddScoped<IValidator<UpdateProfileRequest>, UpdateProfileReques
 builder.Services.AddScoped<IValidator<CreateMovieSuggestionRequest>, CreateMovieSuggestionRequestValidator>();
 builder.Services.AddScoped<IValidator<UpdateSuggestionStatusRequest>, UpdateSuggestionStatusRequestValidator>();
 builder.Services.AddScoped<IValidator<AssignRoleRequest>, AssignRoleRequestValidator>();
+builder.Services.AddScoped<IValidator<RefreshTokenRequest>, RefreshTokenRequestValidator>();
 
 builder.Services.AddCors(options =>
     options.AddPolicy("ReactClient", policy =>

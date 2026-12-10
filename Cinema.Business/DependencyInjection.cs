@@ -15,6 +15,7 @@ namespace Cinema.Business
             services.AddTransient<MovieCommentService>();
             services.AddTransient<MovieSessionService>();
             services.AddTransient<MovieSuggestionService>();
+            services.AddTransient<RefreshTokenService>();
             return services;
         }
     }

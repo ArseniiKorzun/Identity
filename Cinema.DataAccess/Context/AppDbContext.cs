@@ -20,6 +20,8 @@ namespace Cinema.DataAccess.Context
 
         public DbSet<MovieSuggestion> MovieSuggestions { get; set; }
 
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -28,6 +30,12 @@ namespace Cinema.DataAccess.Context
                 b.Property(u => u.Email).HasMaxLength(100);
                 b.Property(u => u.UserName).HasMaxLength(100);
                 b.HasIndex(u => u.NormalizedEmail).IsUnique();
+            });
+            modelBuilder.Entity<RefreshToken>(b =>
+            {
+                b.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+                b.HasIndex(t => t.TokenHash).IsUnique();
+                b.HasIndex(t => t.SessionId);
             });
             modelBuilder.Entity<MovieComment>()
                 .HasOne(c => c.Movie)

@@ -26,6 +26,7 @@ namespace Cinema.DataAccess
             services.AddTransient<IMovieCommentRepository, MovieCommentRepository>();
             services.AddTransient<IMovieSessionRepository, MovieSessionRepository>();
             services.AddTransient<IMovieSuggestionRepository, MovieSuggestionRepository>();
+            services.AddTransient<IRefreshTokenRepository, RefreshTokenRepository>();
             return services;
         }
     }
