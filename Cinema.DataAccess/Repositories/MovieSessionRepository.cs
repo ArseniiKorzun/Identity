@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Cinema.DataAccess.Context;
 using Cinema.Domain.Entities;
 
@@ -7,10 +9,12 @@ namespace Cinema.DataAccess.Repositories
     public class MovieSessionRepository : IMovieSessionRepository
     {
         private readonly AppDbContext _context;
+        private readonly ILogger<MovieSessionRepository> _logger;
 
-        public MovieSessionRepository(AppDbContext context)
+        public MovieSessionRepository(AppDbContext context, ILogger<MovieSessionRepository> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         public Task<List<MovieSession>> GetUpcomingAsync(DateTime now, int? movieId, DateOnly? date, decimal? maxPrice, bool includeUnpublished)
@@ -36,8 +40,21 @@ namespace Cinema.DataAccess.Repositories
             return query.OrderBy(s => s.StartsAt).ToListAsync();
         }
 
-        public Task<MovieSession> GetByIdAsync(int id) =>
-            _context.MovieSessions.Include(s => s.Movie).FirstOrDefaultAsync(s => s.Id == id);
+        public async Task<MovieSession> GetByIdAsync(int id)
+        {
+            var started = Stopwatch.GetTimestamp();
+            var session = await _context.MovieSessions.Include(s => s.Movie).FirstOrDefaultAsync(s => s.Id == id);
+            var elapsedMs = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+
+            if (session != null)
+                _logger.LogDebug("Operation {Operation} for session {SessionId}: result {Result}, duration {ElapsedMs:F2} ms",
+                    "MovieSessionRepository.GetByIdAsync", id, "Found", elapsedMs);
+            else
+                _logger.LogInformation("Operation {Operation} for session {SessionId}: result {Result}, duration {ElapsedMs:F2} ms",
+                    "MovieSessionRepository.GetByIdAsync", id, "NotFound", elapsedMs);
+
+            return session;
+        }
 
         public Task<bool> HasUpcomingForMovieAsync(int movieId, DateTime now) =>
             _context.MovieSessions.AnyAsync(s => s.MovieId == movieId && s.StartsAt > now);
